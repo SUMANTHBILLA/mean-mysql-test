@@ -1,0 +1,173 @@
+<nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4 px-4 py-3">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">🚀 MEAN Hybrid App</a>
+        <div class="d-flex align-items-center">
+            <button class="btn btn-outline-light btn-sm me-3" (click)="loadWeather()" [disabled]="loadingWeather">
+                <span *ngIf="loadingWeather" class="spinner-border spinner-border-sm me-2"></span>
+                {{ loadingWeather ? 'Updating...' : 'Refresh Weather' }}
+            </button>
+            <button class="btn btn-danger btn-sm" (click)="logout()">Logout</button>
+        </div>
+    </div>
+</nav>
+
+<div class="container pb-5">
+    <div class="row mb-4 g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 p-3">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="fs-1 me-3">🌤️</div>
+                        <h5 class="card-title mb-0">Weather in Hyderabad</h5>
+                    </div>
+
+                    <ng-container *ngIf="weather; else loadingWeatherTpl">
+                        <div class="d-flex justify-content-between mt-3">
+                            <div>
+                                <h2 class="display-6 text-primary mb-0">{{ weather.current_weather?.temperature }}°C
+                                </h2>
+                                <small class="text-muted">Temperature</small>
+                            </div>
+                            <div class="text-end">
+                                <p class="mb-0 fw-bold">{{ weather.current_weather?.windspeed }} m/s</p>
+                                <small class="text-muted">Wind Speed</small>
+                                <p class="mb-0 fw-bold mt-2">{{ weather.current_weather?.winddirection }}°</p>
+                                <small class="text-muted">Direction</small>
+                            </div>
+                        </div>
+                    </ng-container>
+                    <ng-template #loadingWeatherTpl>
+                        <div class="d-flex justify-content-center py-4">
+                            <div class="spinner-border text-primary" role="status"></div>
+                        </div>
+                    </ng-template>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm h-100 p-3 bg-white">
+                <div class="card-body d-flex flex-column justify-content-center text-center">
+                    <h5 class="card-title mb-3">🛍️ Ready to Shop?</h5>
+                    <p class="text-muted mb-4">Browse our catalog below. Your orders are processed via a Hybrid MySQL +
+                        MongoDB architecture.</p>
+                    <button class="btn btn-primary w-50 mx-auto" (click)="loadProducts()" [disabled]="loadingProducts">
+                        <span *ngIf="loadingProducts" class="spinner-border spinner-border-sm me-2"></span>
+                        {{ loadingProducts ? 'Loading...' : 'Refresh Catalog' }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h4 class="mb-3 fw-bold text-secondary">Featured Products</h4>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col" *ngFor="let p of products">
+            <div class="card h-100 shadow-sm border-0">
+                <div class="bg-light text-center py-4 rounded-top">
+                    <span style="font-size: 4rem;">📦</span>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <h5 class="card-title">{{ p.name }}</h5>
+                    <p class="card-text text-muted small flex-grow-1">{{ p.description }}</p>
+
+                    <div class="d-flex justify-content-between align-items-end mt-3 border-top pt-3">
+                        <div>
+                            <small class="text-uppercase text-muted" style="font-size: 0.7rem;">Price</small>
+                            <h4 class="mb-0 text-dark">₹{{ p.price }}</h4>
+                        </div>
+                        <button class="btn btn-success px-4 rounded-pill" (click)="openBuyModal(p)">
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div *ngIf="products.length === 0 && !loadingProducts" class="text-center py-5">
+        <h3 class="text-muted">No products found 😢</h3>
+        <p>Run the curl command to add some!</p>
+    </div>
+</div>
+<div *ngIf="successMessage" class="container mt-3">
+    <div class="alert alert-success d-flex align-items-center shadow-sm border-0 fade show" role="alert">
+        <span class="fs-4 me-2">✅</span>
+        <div>
+            <strong>Success!</strong> {{ successMessage }}
+        </div>
+    </div>
+</div>
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white border-0 py-3">
+                <h5 class="mb-0 fw-bold">📜 Order History</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Total Amount</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let order of orders">
+                            <td><span class="badge bg-secondary">{{ order._id | slice:18:24 }}</span></td>
+                            <td class="fw-bold">₹{{ order.totalAmount }}</td>
+                            <td>
+                                <span class="badge" [ngClass]="{
+            'bg-warning text-dark': getOrderStatus(order) === 'pending',
+            'bg-success': getOrderStatus(order) === 'completed'
+          }">
+                                    {{ getOrderStatus(order) | titlecase }}
+                                </span>
+                            </td>
+                            <td class="text-muted">{{ order.createdAt | date:'MMM d, y, h:mm a' }}</td>
+                        </tr>
+                        <tr *ngIf="orders.length === 0">
+                            <td colspan="4" class="text-center py-3 text-muted">No orders placed yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade show" tabindex="-1" style="display: block; background-color: rgba(0,0,0,0.5);"
+    *ngIf="showConfirmModal">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0">
+
+            <div class="modal-header bg-light border-0">
+                <h5 class="modal-title fw-bold text-dark">Confirm Purchase</h5>
+                <button type="button" class="btn-close" (click)="closeModal()"></button>
+            </div>
+
+            <div class="modal-body text-center py-4">
+                <div class="fs-1 mb-3">🛍️</div>
+                <p class="lead mb-1">Are you sure you want to buy?</p>
+                <h4 class="fw-bold text-primary">{{ selectedProduct?.name }}</h4>
+                <p class="text-muted">Total: <span class="fw-bold text-dark">₹{{ selectedProduct?.price }}</span></p>
+            </div>
+
+            <div class="modal-footer border-0 justify-content-center pb-4">
+                <button type="button" class="btn btn-outline-secondary px-4" (click)="closeModal()"
+                    [disabled]="creatingOrder">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-success px-4" (click)="confirmPurchase()"
+                    [disabled]="creatingOrder">
+                    <span *ngIf="creatingOrder" class="spinner-border spinner-border-sm me-2"></span>
+                    {{ creatingOrder ? 'Processing...' : 'Confirm Payment' }}
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>

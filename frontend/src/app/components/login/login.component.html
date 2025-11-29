@@ -1,0 +1,58 @@
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card shadow border-0 p-4">
+                <h2 class="text-center mb-4 fw-bold text-primary">
+                    {{ isRegistering ? 'Create Account' : 'Welcome Back' }}
+                </h2>
+
+                <form (ngSubmit)="onSubmit()">
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">USERNAME</label>
+                        <input class="form-control form-control-lg" [(ngModel)]="username" name="username" required />
+                    </div>
+
+                    <div class="mb-3" *ngIf="isRegistering">
+                        <label class="form-label text-muted small fw-bold">EMAIL ADDRESS</label>
+                        <input type="email" class="form-control form-control-lg" [(ngModel)]="email" name="email"
+                            required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-muted small fw-bold">PASSWORD</label>
+                        <input type="password" class="form-control form-control-lg" [(ngModel)]="password"
+                            name="password" required />
+                        <div *ngIf="isRegistering" class="form-text small">
+                            Must be 8+ chars, 1 Uppercase, 1 Number, 1 Special (!&#64;#$%)
+                        </div>
+                    </div>
+
+                    <div class="mb-4" *ngIf="isRegistering">
+                        <label class="form-label text-muted small fw-bold">CONFIRM PASSWORD</label>
+                        <input type="password" class="form-control form-control-lg" [(ngModel)]="confirmPassword"
+                            name="confirmPassword" required />
+                    </div>
+
+                    <div *ngIf="passwordError" class="alert alert-danger p-2 small">
+                        {{ passwordError }}
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary btn-lg" type="submit" [disabled]="loading">
+                            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                            {{ isRegistering ? 'Sign Up' : 'Login' }}
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-3">
+                    <button class="btn btn-link text-decoration-none" (click)="toggleMode()">
+                        {{ isRegistering ? 'Already have an account? Login' : 'New user? Create an account' }}
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
